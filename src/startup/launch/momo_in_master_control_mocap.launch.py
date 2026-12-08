@@ -90,12 +90,17 @@ def generate_launch_description():
         "rviz",
         "mocap.rviz",
     )
+    state_machine_file = os.path.join(
+        get_package_share_path("startup"),
+        "state_machine_definitions",
+        "momo.py",
+    )
 
     mocap_external_pose_topic = "itl_jackal_1/pose"
 
     base_config = BaseLaunchConfig(
         backend_ip=os.getenv("MASTER_CONTROL_ADDRESS", "134.28.189.159:50051"),
-        state_machine_definition="momo.py",
+        state_machine_definition=state_machine_file,
         cargo_storage_manager_config_path=cargo_storage_manager_config_path,
         factsheet_file_path=factsheet_file_path,
         map_file="itl_mocap_aligned_new_clean.yaml",

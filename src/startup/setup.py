@@ -17,6 +17,10 @@ setup(
         (os.path.join("share", package_name), glob("launch/*.launch.py")),
         (os.path.join("share", package_name, "config"), glob("config/*")),
         (os.path.join("share", package_name, "rviz"), glob("rviz/*.rviz")),
+        (
+            os.path.join("share", package_name, "state_machine_definitions"),
+            glob("state_machine_definitions/*.py"),
+        ),
     ],
     install_requires=["setuptools"],
     zip_safe=True,
