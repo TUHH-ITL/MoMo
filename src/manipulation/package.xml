@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>manipulation</name>
+  <version>0.0.0</version>
+  <description>
+    mission_control feature node bridging the standalone grasp_bridge xArm6
+    pick-and-place pipeline into the MoMo state machine. See README.md for the
+    required cross-workspace sourcing order (xarm_ws -> grasp_ws -> this
+    workspace) -- grasp_bridge and xarm_msgs live in separate colcon
+    workspaces colcon cannot resolve automatically, hence exec_depend only.
+  </description>
+  <maintainer email="itlbot2@example.com">itlbot2</maintainer>
+  <license>TODO: License declaration</license>
+
+  <depend>rclpy</depend>
+  <depend>moveit_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>dependency-injector</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+
+  <exec_depend>xarm_msgs</exec_depend>
+  <exec_depend>grasp_bridge</exec_depend>
+  <exec_depend>teleop</exec_depend>
+  <exec_depend>moveit_servo</exec_depend>
+  <exec_depend>joy</exec_depend>
+
+  <test_depend>pytest</test_depend>
+  <test_depend>typing_extensions</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

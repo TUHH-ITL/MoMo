@@ -1,0 +1,6 @@
+/**:
+  ros__parameters:
+    heartbeat_period_in_seconds: 1
+    lift_height_in_meters: 0.15
+    wait_for_manipulator_timeout_in_seconds: 30.0
+    server_ready_timeout_in_seconds: 10.0
