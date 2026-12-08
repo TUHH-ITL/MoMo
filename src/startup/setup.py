@@ -24,7 +24,9 @@ setup(
     maintainer_email="markus.knitt@tuhh.de",
     description="The MoMo startup package",
     license="BSD-3-Clause",
-    tests_require=["pytest"],
+    extras_require={
+        "test": ["pytest", "pytest-cov"],
+    },
     entry_points={
         "console_scripts": [],
     },
