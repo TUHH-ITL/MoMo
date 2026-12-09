@@ -1,0 +1,47 @@
+[Unit]
+Description=MoMo mocap control stack (navigation, mission control, teleop)
+Documentation=man:systemd.unit(5)
+
+# The control stack is useless without the hardware base, so it follows
+# momo-startup: Requires= refuses to start without it, PartOf= means stopping
+# or restarting the base tears this down too. The reverse does not hold --
+# this unit can be stopped on its own to free the topics for a different
+# state machine.
+After=momo-startup.service
+Requires=momo-startup.service
+PartOf=momo-startup.service
+
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=itlbot2
+Group=itlbot2
+WorkingDirectory=/home/itlbot2
+
+Environment=HOME=/home/itlbot2
+Environment=ROS_DOMAIN_ID=0
+Environment=RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+Environment=ROBOT_NAME=MoMo
+
+# momo-startup counts as active the moment its launch process execs, but the
+# drive controller, lidars and TF tree need roughly a further minute before
+# navigation and localization have something to work with. Tune this down if
+# the stack proves to come up faster.
+ExecStartPre=/bin/sleep 45
+
+# use_rviz:=false because a system service has no display; start rviz2 by hand
+# once connected over RDP:
+#   ros2 run rviz2 rviz2 -d $(ros2 pkg prefix startup)/share/startup/rviz/mocap.rviz
+ExecStart=/bin/bash -c 'source /opt/ros/jazzy/setup.bash && source /home/itlbot2/MoMo/install/setup.bash && exec ros2 launch startup momo_no_master_control_mocap.launch.py use_rviz:=false'
+
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=30
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

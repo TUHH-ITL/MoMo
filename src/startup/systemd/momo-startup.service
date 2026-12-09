@@ -1,0 +1,41 @@
+[Unit]
+Description=MoMo ROS 2 startup stack (description, mecanum drive, TiM lidars)
+After=network-online.target can0-up.service
+Wants=network-online.target
+Requires=can0-up.service
+
+# Give up after 5 failed starts in 5 minutes instead of cycling the CAN bus
+# forever. Clear the latch with: systemctl reset-failed momo-startup
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+User=itlbot2
+Group=itlbot2
+WorkingDirectory=/home/itlbot2
+
+Environment=HOME=/home/itlbot2
+Environment=ROS_DOMAIN_ID=0
+Environment=RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+Environment=ROBOT_NAME=MoMo
+
+# CAN bus settle time: the 4-motor CANopen boot is sensitive to bus congestion
+# right after can0 comes up, so give the interface a moment before the drive
+# nodes start their SDO handshakes.
+ExecStartPre=/bin/sleep 10
+
+ExecStart=/bin/bash -c 'source /opt/ros/jazzy/setup.bash && source /home/itlbot2/MoMo/install/setup.bash && exec ros2 launch startup start_up.launch.py'
+
+# SIGINT lets rclcpp/rclpy run their shutdown handlers so the CANopen master
+# releases the bus cleanly; control-group kill then guarantees no launch child
+# survives as an orphan.
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=30
+
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
