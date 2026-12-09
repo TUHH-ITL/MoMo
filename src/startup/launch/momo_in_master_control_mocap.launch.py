@@ -32,6 +32,7 @@ from mission_control.features.node_infos import (
     offset_reduction_node_info,
     order_management_node_info,
     qualisys_localization_node_info,
+    tag_pose_converter_node_info,
 )
 from obstacle_approximation.obstacle_approximation_node_config import (
     ObstacleApproximationNodeConfig,
@@ -47,6 +48,9 @@ from qualisys_localization.qualisys_driver_node_config import (
 )
 from qualisys_localization.qualisys_localization_node_config import (
     QualisysLocalizationNodeConfig,
+)
+from tag_position_conversion.tag_position_conversion_node_config import (
+    TagPositionConversionNodeConfig,
 )
 from teleop.teleop_node_config import TeleopNodeConfig
 
@@ -255,6 +259,18 @@ def generate_launch_description():
             launch_node(
                 enable_localization_switch_node_info,
                 localization_switcher_config,
+                robot_name,
+            ),
+            # Owns convert_box_center_to_stack (node_infos.py) -- only
+            # reached by place_object_template.py's apriltag-box-stacking
+            # variant, which MoMo's GPD-based pick/place never uses, but
+            # check_feature_node_status still requires its node to be
+            # alive and reachable or the whole factsheetRequest action
+            # (and therefore the GUI's advertised action list) fails once
+            # placeObject is in the factsheet (confirmed live, 2026-10-16).
+            launch_node(
+                tag_pose_converter_node_info,
+                TagPositionConversionNodeConfig(),
                 robot_name,
             ),
         ]

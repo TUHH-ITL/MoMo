@@ -29,6 +29,12 @@ def get() -> FactsheetFactory:
         actions.reduceNodeOffset,
         actions.setLocalizationMethod,
         actions.updateLoads,
+        # xArm6 manipulator actions -- missing here meant the GUI greyed
+        # these out in the order-action picker even though
+        # order_conversion/manipulation_node already implement them.
+        actions.pickObject,
+        actions.placeObject,
+        actions.homeArm,
     )
 
     return factory

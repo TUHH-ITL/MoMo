@@ -56,6 +56,7 @@ from mission_control.features.generated.features import (
     manipulator_bring_up,
     manipulator_bring_down,
     manipulator_remote_control,
+    convert_box_center_to_stack,
     PickObjectFeatureInput,
     PlaceObjectFeatureInput,
     HomeArmFeatureInput,
@@ -67,6 +68,7 @@ from mission_control.features.generated.features import (
     AssumeManipulatorTransportPoseFeatureInput,
     WaitForManipulatorFeatureInput,
     ManipulatorBringUpFeatureInput,
+    ConvertBoxCenterToStackFeatureInput,
     ManipulatorBringDownFeatureInput,
 )
 
@@ -199,6 +201,9 @@ class ManipulationNode(BaseNode[ManipulationNodeConfig]):
             self._mission_control_api, self._on_assume_manipulator_transport_pose_activated
         )
         drop_object.set_activated_callback(self._mission_control_api, self._on_drop_object_activated)
+        convert_box_center_to_stack.set_activated_callback(
+            self._mission_control_api, self._on_convert_box_center_to_stack_activated
+        )
 
         self._heartbeat.start_beat()
         self._ros_api.spin()
@@ -581,6 +586,20 @@ class ManipulationNode(BaseNode[ManipulationNodeConfig]):
     def _on_drop_object_activated(self, input: DropObjectFeatureInput) -> None:
         self._log(LogLevel.Warning, "drop_object activated but not implemented")
         self._mission_control_api.publish_state_event(Triggers.drop_object_failure)
+
+    def _on_convert_box_center_to_stack_activated(
+        self, input: ConvertBoxCenterToStackFeatureInput
+    ) -> None:
+        # Only reached by place_object_template.py's apriltag-box-stacking
+        # variant -- our GPD-based pick/place never uses it, this node
+        # only needs to EXIST so check_feature_node_status doesn't report
+        # NO_CONTACT and fail the whole factsheet/order (confirmed live:
+        # this missing stub blocked post_factsheet entirely once placeObject
+        # was added to the factsheet's advertised actions, 2026-10-16).
+        self._log(
+            LogLevel.Warning, "convert_box_center_to_stack activated but not implemented"
+        )
+        self._mission_control_api.publish_state_event(Triggers.box_center_to_stack_not_converted)
 
 
 def main():
